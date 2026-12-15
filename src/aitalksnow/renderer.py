@@ -53,8 +53,12 @@ def render_article_content(draft: Draft, image_url_map: dict[str, str] | None = 
 
     def flush_blockquote() -> None:
         if blockquote:
-            text = "<br>".join(blockquote)
-            html_parts.append(f'<blockquote style="{QUOTE_STYLE}">{text}</blockquote>')
+            citation = parse_citation_lines(blockquote)
+            if citation:
+                html_parts.append(render_citation(citation))
+            else:
+                text = "<br>".join(inline_markdown(line) for line in blockquote)
+                html_parts.append(f'<blockquote style="{QUOTE_STYLE}">{text}</blockquote>')
             blockquote.clear()
 
     def flush_table() -> None:
@@ -124,7 +128,7 @@ def render_article_content(draft: Draft, image_url_map: dict[str, str] | None = 
             flush_paragraph()
             flush_list()
             flush_table()
-            blockquote.append(inline_markdown(stripped.lstrip("> ")))
+            blockquote.append(stripped.lstrip("> "))
             continue
 
         if re.match(r"^[-*]\s+", stripped):
@@ -185,6 +189,31 @@ def inline_markdown(text: str) -> str:
     return escaped
 
 
+def parse_citation_lines(lines: list[str]) -> list[tuple[str, str]] | None:
+    parsed: list[tuple[str, str]] = []
+    for line in lines:
+        match = re.fullmatch(r"\*\*(标题|作者|机构|出处)\*\*：(.*)", line.strip())
+        if not match:
+            return None
+        parsed.append((match.group(1), match.group(2).strip()))
+    return parsed or None
+
+
+def render_citation(items: list[tuple[str, str]]) -> str:
+    rows = "".join(
+        f'<tr><td style="{CITATION_LABEL_STYLE}">{label}：</td>'
+        f'<td style="{CITATION_VALUE_STYLE}">{inline_markdown(value)}</td></tr>'
+        for label, value in items
+    )
+    return (
+        f'<section style="{CITATION_BLOCK_STYLE}">'
+        f'<table style="{CITATION_TABLE_STYLE}">'
+        f"<tbody>{rows}</tbody>"
+        "</table>"
+        "</section>"
+    )
+
+
 def is_source_note(text: str) -> bool:
     return bool(re.fullmatch(r"\*(来源|Source)：.+\*", text))
 
@@ -205,8 +234,6 @@ def split_table_row(row: str) -> list[str]:
 def render_table(rows: list[str]) -> str:
     header = split_table_row(rows[0])
     body = [normalize_table_row(split_table_row(row), len(header)) for row in rows[2:]]
-    if len(header) > 4:
-        return render_stacked_table(header, body)
     return render_compact_table(header, body)
 
 
@@ -217,7 +244,10 @@ def table_column_widths(column_count: int) -> list[int]:
         return [50, 50]
     if column_count == 3:
         return [40, 30, 30]
-    return [34, 22, 22, 22]
+    if column_count == 4:
+        return [34, 22, 22, 22]
+    rest = round((100 - 28) / (column_count - 1), 2)
+    return [28] + [rest] * (column_count - 1)
 
 
 def render_compact_table(header: list[str], body: list[list[str]]) -> str:
@@ -232,41 +262,19 @@ def render_compact_table(header: list[str], body: list[list[str]]) -> str:
         cells = "".join(f'<td style="{TD_STYLE}">{inline_markdown(cell)}</td>' for cell in row)
         tbody_rows.append(f"<tr>{cells}</tr>")
     colgroup = "".join(f'<col style="width:{width}%;">' for width in table_column_widths(len(header)))
-    return (
+    min_width = max(320, 160 * len(header))
+    html = (
         f'<section style="{TABLE_BLOCK_STYLE}">'
-        f'<table style="{TABLE_STYLE}">'
+        f'<table style="{TABLE_STYLE}min-width:{min_width}px;">'
         f"<colgroup>{colgroup}</colgroup>"
         f"<thead><tr>{thead}</tr></thead>"
         f"<tbody>{''.join(tbody_rows)}</tbody>"
         "</table>"
         "</section>"
     )
-
-
-def render_stacked_table(header: list[str], body: list[list[str]]) -> str:
-    parts = [f'<section style="{TABLE_BLOCK_STYLE}">']
-    for row in body:
-        if len(row) == len(header) and row[0] and all(not cell for cell in row[1:]):
-            parts.append(f'<p style="{STACKED_SECTION_STYLE}">{inline_markdown(row[0])}</p>')
-            continue
-        label = row[0] or header[0]
-        metrics: list[str] = []
-        for index, value in enumerate(row[1:], start=1):
-            metric_label = header[index] if index < len(header) else ""
-            if metric_label:
-                metrics.append(
-                    f'<span style="{STACKED_LABEL_STYLE}">{inline_markdown(metric_label)}</span> {inline_markdown(value)}'
-                )
-            else:
-                metrics.append(inline_markdown(value))
-        parts.append(
-            f'<section style="{STACKED_CARD_STYLE}">'
-            f'<p style="{STACKED_TITLE_STYLE}">{inline_markdown(label)}</p>'
-            f'<p style="{STACKED_METRICS_STYLE}">{" · ".join(metrics)}</p>'
-            "</section>"
-        )
-    parts.append("</section>")
-    return "".join(parts)
+    if len(header) >= 3:
+        html += f'<p style="{TABLE_HINT_STYLE}">左右滑动查看完整表格</p>'
+    return html
 
 
 def normalize_table_row(cells: list[str], header_len: int) -> list[str]:
@@ -300,20 +308,20 @@ P_STYLE = "margin:12px 0;font-size:15px;line-height:1.85;"
 H1_STYLE = "font-size:24px;line-height:1.35;margin:0 0 18px;"
 H2_STYLE = "font-size:19px;line-height:1.45;margin:28px 0 12px;padding-left:10px;border-left:4px solid #2563eb;"
 H3_STYLE = "font-size:16px;line-height:1.5;margin:20px 0 10px;"
-QUOTE_STYLE = "margin:16px 0;padding:10px 14px;border-left:3px solid #94a3b8;background:#f8fafc;color:#475569;font-size:14px;line-height:1.75;"
+QUOTE_STYLE = "margin:16px 0;padding:10px 14px;border-left:3px solid #94a3b8;background:#f8fafc;color:#475569;font-size:14px;line-height:1.75;text-align:left;"
+CITATION_BLOCK_STYLE = "margin:16px 0;padding:10px 14px;border-left:3px solid #94a3b8;background:#f8fafc;"
+CITATION_TABLE_STYLE = "width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;line-height:1.7;color:#475569;"
+CITATION_LABEL_STYLE = "width:16%;padding:2px 8px 2px 0;vertical-align:top;font-weight:700;white-space:nowrap;"
+CITATION_VALUE_STYLE = "padding:2px 0;vertical-align:top;"
 FIGURE_STYLE = "margin:18px 0;text-align:center;"
 IMG_STYLE = "max-width:100%;height:auto;border-radius:6px;border:1px solid #e5e7eb;"
 CAPTION_STYLE = "margin-top:6px;color:#667085;font-size:13px;line-height:1.55;text-align:center;"
 SOURCE_STYLE = "color:#667085;font-size:13px;"
-TABLE_BLOCK_STYLE = "margin:16px 0 20px;"
-TABLE_STYLE = "width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse;font-size:11px;line-height:1.45;color:#263238;background:#fff;"
-TH_STYLE = "padding:5px 4px;border:1px solid #e5e7eb;background:#f8fafc;text-align:left;font-weight:700;"
+TABLE_BLOCK_STYLE = "margin:16px 0 20px;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;"
+TABLE_STYLE = "width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px;line-height:1.5;color:#263238;background:#fff;"
+TABLE_HINT_STYLE = "margin:-12px 0 18px;font-size:12px;color:#667085;"
+TH_STYLE = "padding:5px 4px;border:1px solid #e5e7eb;background:#f8fafc;text-align:left;"
 TD_STYLE = "padding:5px 4px;border:1px solid #e5e7eb;vertical-align:top;"
 TABLE_SECTION_STYLE = "padding:8px 10px;border:1px solid #e5e7eb;text-align:center;font-style:italic;background:#fafafa;"
-STACKED_SECTION_STYLE = "margin:12px 0 6px;font-size:13px;line-height:1.5;font-weight:700;color:#475569;"
-STACKED_CARD_STYLE = "margin:0 0 8px;padding:9px 12px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;"
-STACKED_TITLE_STYLE = "margin:0 0 4px;font-size:14px;line-height:1.5;font-weight:700;color:#101828;"
-STACKED_METRICS_STYLE = "margin:0;font-size:13px;line-height:1.7;color:#263238;"
-STACKED_LABEL_STYLE = "color:#667085;"
 UL_STYLE = "padding-left:1.2em;margin:12px 0 18px;color:#263238;"
 LI_STYLE = "margin:6px 0;font-size:15px;line-height:1.85;color:#263238;"

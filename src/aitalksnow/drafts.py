@@ -313,7 +313,6 @@ digest:
 > **作者**：{authors}
 > **机构**：TODO
 > **出处**：{venue}
-> **链接**：[论文页面]({paper_url})
 
 {chr(10).join(section_blocks)}
 """

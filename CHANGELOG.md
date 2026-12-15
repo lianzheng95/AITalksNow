@@ -4,6 +4,21 @@ All notable changes to AITalksNow are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Project versions use semantic versioning with `x.y.z`: `x` for a release, `y` for a new requirement or feature, and `z` for a bug fix.
 
+## [1.0.1] - 2026-12-15
+
+### Fixed
+
+- WeChat mobile tables no longer shrink into unreadable columns or get their right edge clipped. Every Markdown table is now placed in a horizontal scroll container with a readable minimum width, and the renderer adds a "左右滑动查看完整表格" hint below tables with three or more columns.
+- Citation blocks no longer put a colon at the beginning of a wrapped line or add an extra line between a label and its value. The renderer now converts the citation block into a compact two-column metadata table: labels and colons in the left column, values in the right column.
+- The citation block no longer includes a link row, because external links in the article body are not reliably openable inside WeChat. `paper_url` remains in front matter and is used as the WeChat "阅读原文" link.
+- Citation authors and institutions are trimmed to the first three entries plus `et al.` when there are more than three, keeping the block compact on mobile.
+
+### Changed
+
+- `paper-sharing` Skill manifest updated to v13.
+- README, daily prompt, and tests updated for the horizontal-scroll table design and the new citation format.
+- Table font size increased to 12px and table cells use more comfortable padding; table columns now scale for tables with more than four columns instead of falling back to stacked cards.
+
 ## [1.0.0] - 2026-12-15
 
 The first public release of AITalksNow. This release focuses on a single channel: WeChat Official Account paper-sharing articles and draft-box uploads.

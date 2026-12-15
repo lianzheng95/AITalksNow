@@ -4,8 +4,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from aitalksnow.drafts import build_new_draft, validate_draft
-from aitalksnow.renderer import render_file, render_table
+from aitalksnow.drafts import Draft, build_new_draft, validate_draft
+from aitalksnow.renderer import render_article_content, render_file, render_table
 
 
 VALID_DRAFT = """---
@@ -94,13 +94,13 @@ class DraftTests(unittest.TestCase):
             self.assertIn("<figure", html)
             self.assertIn("<table", html)
             self.assertIn("width:100%", html)
-            self.assertNotIn("overflow-x", html)
+            self.assertIn("overflow-x:auto", html)
             self.assertNotIn("左右滑动查看完整表格", html)
             self.assertIn("局限性", html)
         finally:
             tmp.cleanup()
 
-    def test_compact_table_fits_without_horizontal_scroll(self) -> None:
+    def test_four_column_table_scrolls_horizontally(self) -> None:
         html = render_table(
             [
                 "| 方法 | TGC 正常 / 挑战 | SGC 正常 / 挑战 | 平均 |",
@@ -111,9 +111,11 @@ class DraftTests(unittest.TestCase):
         self.assertIn("<table", html)
         self.assertIn("<colgroup>", html)
         self.assertIn("width:100%", html)
-        self.assertNotIn("overflow-x", html)
+        self.assertIn("overflow-x:auto", html)
+        self.assertIn("min-width:640px", html)
+        self.assertIn("左右滑动查看完整表格", html)
 
-    def test_wide_table_falls_back_to_stacked_cards(self) -> None:
+    def test_wide_table_stays_scrollable(self) -> None:
         html = render_table(
             [
                 "| 方法 | A | B | C | D | 平均 |",
@@ -121,10 +123,35 @@ class DraftTests(unittest.TestCase):
                 "| ReAct | 1 | 2 | 3 | 4 | 5 |",
             ]
         )
-        self.assertNotIn("<table", html)
-        self.assertNotIn("overflow-x", html)
+        self.assertIn("<table", html)
+        self.assertIn("overflow-x:auto", html)
+        self.assertIn("min-width:960px", html)
+        self.assertIn("左右滑动查看完整表格", html)
         self.assertIn("ReAct", html)
-        self.assertIn("A</span> 1", html)
+
+    def test_two_column_table_has_no_scroll_hint(self) -> None:
+        html = render_table(
+            [
+                "| 方法 | 平均 |",
+                "|---|---|",
+                "| ReAct | 42.4 |",
+            ]
+        )
+        self.assertIn("min-width:320px", html)
+        self.assertNotIn("左右滑动查看完整表格", html)
+
+    def test_citation_renders_as_two_column_table(self) -> None:
+        draft = Draft(
+            metadata={},
+            body="> **标题**：Long paper title\n> **作者**：Author One, Author Two, Author Three, et al.\n",
+        )
+        html = render_article_content(draft)
+        self.assertIn("<table", html)
+        self.assertIn("标题：</td><td", html)
+        self.assertIn("Long paper title</td>", html)
+        self.assertIn("作者：</td><td", html)
+        self.assertIn("Author One, Author Two, Author Three, et al.</td>", html)
+        self.assertNotIn("white-space:nowrap\"><strong>", html)
 
     def test_missing_required_section_is_reported(self) -> None:
         tmp, draft_path = write_fixture(VALID_DRAFT.replace("## 二、研究动机", "## 二、动机"))
