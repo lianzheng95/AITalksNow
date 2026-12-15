@@ -4,6 +4,24 @@ All notable changes to AITalksNow are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Project versions use semantic versioning with `x.y.z`: `x` for a release, `y` for a new requirement or feature, and `z` for a bug fix.
 
+## [1.1.0] - 2026-12-15
+
+### Changed
+
+- The article identity area now uses a crop of the original paper's first page (title, authors, institutions, and ICLR header) instead of a rebuilt text/citation table. The crop excludes email addresses, personal links, footnotes, and the abstract.
+- Original paper tables are now preferred over rebuilt HTML tables. The ACE article replaces its two hand-built tables with the original Table 1 (AppWorld) and Table 2 (Finance), and adds the original Table 4 (cost and speed). Original table screenshots are displayed at a readable width inside a horizontal scroll container with a slide hint.
+- `paper-sharing` Skill updated to v14: title-page identity crops and original table crops are the primary workflow; two-column citation tables and horizontal-scroll Markdown tables remain as fallbacks when the original cannot be captured.
+- README, daily prompt, and tests documentation now describe the original-crop workflow.
+
+### Added
+
+- High-resolution original-paper crops for the ACE article: title/authors/institutions, Table 1, Table 2, and Table 4.
+
+### Fixed
+
+- Image and table source notes are now rendered under their figures. Previously the Markdown source notes were parsed away and never appeared in the HTML or the WeChat draft.
+- Source notes were shortened to figure/table number plus venue and no longer include long, non-clickable URLs.
+
 ## [1.0.1] - 2026-12-15
 
 ### Fixed

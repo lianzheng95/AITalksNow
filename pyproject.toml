@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aitalksnow"
-version = "1.0.1"
+version = "1.1.0"
 description = "AITalksNow WeChat paper-sharing content production."
 requires-python = ">=3.9"
 dependencies = []
