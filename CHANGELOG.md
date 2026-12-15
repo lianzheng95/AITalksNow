@@ -4,6 +4,14 @@ All notable changes to AITalksNow are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Project versions use semantic versioning with `x.y.z`: `x` for a release, `y` for a new requirement or feature, and `z` for a bug fix.
 
+## [1.3.0] - 2026-12-15
+
+### Changed
+
+- SOP review after the accepted ACE article: added the operational distinction between drafts and published articles. Uploading creates a new draft and never replaces an already published article; updating published content requires republishing or replacing it from the latest draft.
+- Added draft-box cleanup guidance: remove same-title old drafts after each upload and keep only the latest draft, so reviewers do not open an outdated version.
+- `paper-sharing` Skill updated to v17; README and daily prompt updated. No article content changes.
+
 ## [1.2.1] - 2026-12-15
 
 ### Changed

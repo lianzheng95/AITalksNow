@@ -76,7 +76,7 @@
 .venv/bin/python -m aitalksnow.cli upload drafts/YYYY-MM-DD-slug.md
 ```
 
-上传只创建草稿，不群发。需要 `.env` 中配置 `WECHAT_APPID` 和 `WECHAT_APPSECRET`；封面优先使用 `--thumb-media-id` 或 `WECHAT_THUMB_MEDIA_ID`，没有时使用 `WECHAT_THUMB_MEDIA_PATH`，再退回 `assets/YYYY-MM-DD-slug/thumb.jpg`。上传后把返回的草稿 `media_id` 写入最终回复。
+上传只创建草稿，不群发，也不会替换已发布文章；要更新已发布内容，需要从最新草稿重新发布或替换。上传后清理同名旧草稿，只保留最新一条。需要 `.env` 中配置 `WECHAT_APPID` 和 `WECHAT_APPSECRET`；封面优先使用 `--thumb-media-id` 或 `WECHAT_THUMB_MEDIA_ID`，没有时使用 `WECHAT_THUMB_MEDIA_PATH`，再退回 `assets/YYYY-MM-DD-slug/thumb.jpg`。上传后把返回的草稿 `media_id` 写入最终回复。
 
 ## 完成检查
 
@@ -86,7 +86,7 @@
 - 论文表格优先使用原表截图，保留表头和脚注；只有 fallback Markdown 表格才需要检查横向滑动。
 - 图片存在、alt 文本不为空，图注不含「来源」，至少包含一张原论文图。
 - `humanizer-zh` 检查已完成。
-- 上传只创建草稿，没有群发或自动发布。
+- 上传只创建草稿，没有群发或自动发布；同名旧草稿已清理，只保留最新一条；已提醒用户草稿不会替换已发布文章。
 - 图片数量、校验结果、各输出路径和草稿 `media_id` 写入最终回复。
 
 最终回复包含：论文标题、稿件路径、HTML 预览路径、图片数量、校验结果、草稿 `media_id`，并说明标题下论文身份区、主结果条件和表格检查结果。

@@ -1,12 +1,12 @@
 # AITalksNow
 
-![Version](https://img.shields.io/badge/version-1.2.1-blue.svg)
+![Version](https://img.shields.io/badge/version-1.3.0-blue.svg)
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 
 AITalksNow 是一个面向微信公众号的论文分享内容生产工具。它把一篇论文整理成五段式长稿，渲染为适配手机阅读的公众号 HTML，并在人工审核后上传到公众号草稿箱。
 
-当前版本：**1.2.1**（2026-12-15）。项目目前只聚焦微信公众号，不包含小红书或其它渠道的发布流程。
+当前版本：**1.3.0**（2026-12-15）。项目目前只聚焦微信公众号，不包含小红书或其它渠道的发布流程。
 
 ## 目录
 
@@ -182,7 +182,7 @@ aitalksnow upload drafts/YYYY-MM-DD-slug.md
 aitalksnow upload drafts/YYYY-MM-DD-slug.md --thumb-media-id MEDIA_ID
 ```
 
-上传成功后，命令会返回草稿的 `media_id`。此时文章只进入草稿箱，尚未发布。
+上传成功后，命令会返回草稿的 `media_id`。此时文章只进入草稿箱，尚未发布。草稿上传不会替换已经发布的文章；要更新已发布内容，需要从最新草稿重新发布或替换。同名旧草稿会干扰审核，上传后只保留最新一条。
 
 ## 稿件格式与写作标准
 
@@ -321,7 +321,7 @@ PYTHONPATH=src python3 -m unittest discover -s tests
 - `y`：新增需求或功能（minor）
 - `z`：缺陷修复（patch）
 
-版本变更记录见 [CHANGELOG.md](CHANGELOG.md)。当前版本为 `1.2.1`。
+版本变更记录见 [CHANGELOG.md](CHANGELOG.md)。当前版本为 `1.3.0`。
 
 ## 贡献
 
