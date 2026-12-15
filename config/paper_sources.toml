@@ -1,0 +1,40 @@
+[selection]
+daily_limit = 1
+timezone = "Asia/Shanghai"
+style = "rigorous_scientific"
+channels = ["wechat"]
+
+venues = [
+  "NeurIPS",
+  "ICLR",
+  "ICML",
+  "CVPR",
+  "ACL"
+]
+
+topics = [
+  "LLM",
+  "VLM",
+  "Agent",
+  "Harness",
+  "RAG",
+  "Benchmark",
+  "Evaluation",
+  "Multimodal"
+]
+
+organizations = [
+  "OpenAI",
+  "Google DeepMind",
+  "Meta AI",
+  "Anthropic",
+  "DeepSeek",
+  "Microsoft Research",
+  "NVIDIA",
+  "Apple",
+  "Alibaba",
+  "Tencent"
+]
+
+[channels.wechat]
+image_policy = "original_paper_figures_first"

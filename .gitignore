@@ -1,0 +1,67 @@
+# OS / editor
+.DS_Store
+._*
+.Spotlight-V100/
+.Trashes/
+.fseventsd/
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.envrc
+
+# Secrets and local-only configuration.
+# Never commit real API keys, AppSecrets, tokens, or private certificates.
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.local
+secrets*.json
+credentials*.json
+.netrc
+.pypirc
+
+# Generated/local article artifacts.
+# Keep only directory placeholders in git. Clone users create their own drafts,
+# paper figures, rendered previews, and source PDFs locally.
+drafts/*
+!drafts/.gitkeep
+assets/*
+!assets/.gitkeep
+output/*
+!output/.gitkeep
+papers/*
+!papers/.gitkeep
+
+# Logs / scratch
+*.log
+*.orig
+*.rej
+tmp/

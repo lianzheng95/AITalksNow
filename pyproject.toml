@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aitalksnow"
+version = "1.0.0"
+description = "AITalksNow WeChat paper-sharing content production."
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+pdf = ["pymupdf"]
+dev = ["pytest"]
+
+[project.scripts]
+aitalksnow = "aitalksnow.cli:main"
+paper-wechat = "aitalksnow.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

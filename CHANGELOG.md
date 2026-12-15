@@ -1,0 +1,52 @@
+# Changelog
+
+All notable changes to AITalksNow are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Project versions use semantic versioning with `x.y.z`: `x` for a release, `y` for a new requirement or feature, and `z` for a bug fix.
+
+## [1.0.0] - 2026-12-15
+
+The first public release of AITalksNow. This release focuses on a single channel: WeChat Official Account paper-sharing articles and draft-box uploads.
+
+### Added
+
+- End-to-end WeChat paper-sharing workflow: fact base, five-section long-form draft, validation, HTML rendering, mobile-table checks, humanizer review, and draft-box upload.
+- `paper-sharing` Skill v12 with a WeChat-only workflow and a machine-readable `skill.json`.
+- CLI commands: `new-draft`, `validate`, `render`, `upload`, and `extract-images`.
+- Mobile-friendly WeChat HTML renderer: compact tables stay full-width, and wide tables automatically fall back to stacked cards without horizontal scrolling.
+- WeChat draft uploader: uploads the cover image and inline images, replaces image URLs, creates a draft, and never mass-sends or publishes automatically.
+- Clear guidance for obtaining `WECHAT_APPID` / `WECHAT_APPSECRET`, configuring the API IP whitelist, and checking draft-box permissions.
+- Unit tests covering Skill loading, five-section validation, limitation placement, HTML rendering, table fallback, draft payload limits, default cover resolution, and the legacy package name.
+
+### Changed
+
+- Project version is now `1.0.0`.
+- The project is WeChat-only. The previous multi-channel structure was removed.
+- Default article author in code, examples, and documentation is now the neutral value `AITalksNow`; set `WECHAT_AUTHOR` in `.env` to use a personal pen name.
+- Inline HTML styles were compacted so the long-form ACE article fits under the WeChat draft API limit of 20,000 characters while preserving its layout.
+- README and changelog were rewritten for public release, including installation, configuration, architecture, testing, and privacy guidance.
+- License copyright holder is now `AITalksNow Contributors`.
+
+### Fixed
+
+- Draft upload now resolves the default `assets/YYYY-MM-DD-slug/thumb.jpg` cover before validating the cover configuration.
+- WeChat payload limits now follow the draft API: title 32 characters, author 16 characters, digest 120 characters, content under 20,000 characters and 1 MB.
+- Added a pre-upload guard that rejects rendered content exceeding the draft API limits.
+- Corrected mobile table overflow and preserved table readability after style compaction.
+- Added the complete citation block under the article title and clarified the official proceedings link in the ACE article.
+
+### Removed
+
+- Xiaohongshu publication copy, card scripts, PNG cards, card renderers, Seedream visual generation, visual variation pipeline, and their tests.
+- `validate-cards`, `generate-visuals`, and `render-cards` CLI commands and the `xiaohongshu` channel configuration.
+- Seedream/ARK configuration from `.env.example` and project documentation.
+
+### Security
+
+- `.env`, `.env.*`, private keys, certificates, and local credential files are ignored by Git.
+- Local drafts, paper figures, rendered HTML, wallpapers, source PDFs, and generated images remain outside version control.
+- Personal default handles were removed from tracked source and documentation.
+
+## Earlier development
+
+Versions before 1.0.0 were internal development snapshots and were not separately released. The 0.2.0 line explored a multi-channel workflow; 1.0.0 replaces it with the WeChat-only release documented above.

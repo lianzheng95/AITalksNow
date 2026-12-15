@@ -1,0 +1,176 @@
+from __future__ import annotations
+
+from pathlib import Path
+import tempfile
+import unittest
+
+from aitalksnow.drafts import build_new_draft, validate_draft
+from aitalksnow.renderer import render_file, render_table
+
+
+VALID_DRAFT = """---
+status: review
+skill: paper-sharing
+title: 测试论文精读
+paper_title: Test Paper
+paper_url: https://example.com/paper
+venue: ICLR
+authors: Example Lab
+date: 2026-04-26
+slug: test-paper
+wechat_author: AITalksNow
+digest: 一篇测试稿件。
+---
+
+# 测试论文精读
+
+## 一、研究背景
+
+### 1.1 背景内容
+
+背景内容。
+
+## 二、研究动机
+
+### 2.1 动机内容
+
+动机内容。
+
+## 三、研究方法
+
+### 3.1 方法内容
+
+方法内容。
+
+![图1：方法概览](../assets/2026-04-26-test-paper/figure-1.png)
+*来源：Test Paper, Figure 1, Example Lab, https://example.com/paper*
+
+## 四、实验分析
+
+### 4.1 实验内容
+
+实验内容。
+
+| 模型 | 指标A |
+| --- | --- |
+| Base | 1.0 |
+| Finetuned | 2.0 |
+
+### 4.2 局限性
+
+不足内容。
+
+## 五、结论
+
+### 5.1 结论内容
+
+结论内容。
+"""
+
+
+def write_fixture(text: str) -> tuple[tempfile.TemporaryDirectory, Path]:
+    tmp = tempfile.TemporaryDirectory()
+    root = Path(tmp.name)
+    draft_dir = root / "drafts"
+    asset_dir = root / "assets" / "2026-04-26-test-paper"
+    draft_dir.mkdir()
+    asset_dir.mkdir(parents=True)
+    (asset_dir / "figure-1.png").write_bytes(b"placeholder")
+    draft_path = draft_dir / "2026-04-26-test-paper.md"
+    draft_path.write_text(text, encoding="utf-8")
+    return tmp, draft_path
+
+
+class DraftTests(unittest.TestCase):
+    def test_validate_and_render(self) -> None:
+        tmp, draft_path = write_fixture(VALID_DRAFT)
+        try:
+            root = Path(tmp.name)
+            self.assertEqual(validate_draft(draft_path), [])
+            out_path = root / "out.html"
+            render_file(draft_path, out_path)
+            html = out_path.read_text(encoding="utf-8")
+            self.assertIn("测试论文精读", html)
+            self.assertIn("<figure", html)
+            self.assertIn("<table", html)
+            self.assertIn("width:100%", html)
+            self.assertNotIn("overflow-x", html)
+            self.assertNotIn("左右滑动查看完整表格", html)
+            self.assertIn("局限性", html)
+        finally:
+            tmp.cleanup()
+
+    def test_compact_table_fits_without_horizontal_scroll(self) -> None:
+        html = render_table(
+            [
+                "| 方法 | TGC 正常 / 挑战 | SGC 正常 / 挑战 | 平均 |",
+                "|---|---|---|---|",
+                "| ReAct | 63.7 / 41.5 | 42.9 / 21.6 | 42.4 |",
+            ]
+        )
+        self.assertIn("<table", html)
+        self.assertIn("<colgroup>", html)
+        self.assertIn("width:100%", html)
+        self.assertNotIn("overflow-x", html)
+
+    def test_wide_table_falls_back_to_stacked_cards(self) -> None:
+        html = render_table(
+            [
+                "| 方法 | A | B | C | D | 平均 |",
+                "|---|---|---|---|---|---|",
+                "| ReAct | 1 | 2 | 3 | 4 | 5 |",
+            ]
+        )
+        self.assertNotIn("<table", html)
+        self.assertNotIn("overflow-x", html)
+        self.assertIn("ReAct", html)
+        self.assertIn("A</span> 1", html)
+
+    def test_missing_required_section_is_reported(self) -> None:
+        tmp, draft_path = write_fixture(VALID_DRAFT.replace("## 二、研究动机", "## 二、动机"))
+        try:
+            errors = validate_draft(draft_path)
+            self.assertTrue(any("Missing required section: ## 研究动机" in error for error in errors))
+        finally:
+            tmp.cleanup()
+
+    def test_limitations_must_be_a_subsection(self) -> None:
+        broken = VALID_DRAFT.replace("### 4.2 局限性", "## 局限性")
+        tmp, draft_path = write_fixture(broken)
+        try:
+            errors = validate_draft(draft_path)
+            self.assertTrue(any("Optional section 局限性 must be an H3 subsection" in error for error in errors))
+        finally:
+            tmp.cleanup()
+
+    def test_wechat_draft_requires_subsections(self) -> None:
+        broken = VALID_DRAFT.replace("### 1.1 背景内容\n\n", "")
+        tmp, draft_path = write_fixture(broken)
+        try:
+            errors = validate_draft(draft_path)
+            self.assertTrue(any("needs at least one H3 subsection" in error for error in errors))
+        finally:
+            tmp.cleanup()
+
+    def test_new_draft_has_five_sections(self) -> None:
+        filename, content = build_new_draft(
+            title="Test Paper",
+            paper_url="https://example.com/paper",
+            venue="ICLR",
+            authors="Example Lab",
+            slug="test-paper",
+            draft_date="2026-04-26",
+        )
+        self.assertEqual(filename, "2026-04-26-test-paper.md")
+        for section in ("研究背景", "研究动机", "研究方法", "实验分析", "结论"):
+            self.assertIn(f"、{section}\n", content)
+        self.assertIn("skill: paper-sharing", content)
+
+    def test_legacy_package_import(self) -> None:
+        from wechat_paper_bot.drafts import validate_draft as legacy_validate
+
+        self.assertEqual(legacy_validate, validate_draft)
+
+
+if __name__ == "__main__":
+    unittest.main()
