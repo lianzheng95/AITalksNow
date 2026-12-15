@@ -237,15 +237,9 @@ def validate_draft(
         images = find_images(draft.body)
         if not images:
             errors.append("Missing images: add at least one original paper figure/table image")
-        lines = draft.body.splitlines()
         for alt, src, line_number in images:
             if not alt:
                 errors.append(f"Image on line {line_number} is missing alt text")
-            source_window = lines[line_number : min(line_number + 4, len(lines))]
-            if not any(("来源" in line or "Source" in line) for line in source_window):
-                errors.append(
-                    f"Image on line {line_number} is missing a source note in the next 3 lines"
-                )
             local_path = resolve_image_path(draft, src)
             if local_path and not local_path.exists():
                 errors.append(f"Image file does not exist: {local_path}")

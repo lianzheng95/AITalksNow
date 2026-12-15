@@ -82,14 +82,6 @@ def render_article_content(draft: Draft, image_url_map: dict[str, str] | None = 
             flush_table()
             continue
 
-        if is_source_note(stripped):
-            flush_paragraph()
-            flush_list()
-            flush_blockquote()
-            flush_table()
-            html_parts.append(f'<p style="{SOURCE_NOTE_STYLE}">{inline_markdown(stripped)}</p>')
-            continue
-
         if is_caption_line(stripped):
             flush_paragraph()
             flush_list()
@@ -161,15 +153,6 @@ def render_image(alt: str, src: str) -> str:
     caption, style = parse_image_alt(alt)
     safe_src = escape(src, quote=True)
     safe_alt = escape(caption, quote=True)
-    if caption.startswith("原论文 Table"):
-        return (
-            f'<figure style="{FIGURE_STYLE}">'
-            f'<section style="{WIDE_IMAGE_SCROLL_STYLE}">'
-            f'<img src="{safe_src}" alt="{safe_alt}" style="{WIDE_TABLE_IMAGE_STYLE}">'
-            f'</section>'
-            "</figure>"
-            f'<p style="{TABLE_HINT_STYLE}">左右滑动查看完整表格</p>'
-        )
     return (
         f'<figure style="{FIGURE_STYLE}">'
         f'<img src="{safe_src}" alt="{safe_alt}" style="{style}">'
@@ -222,10 +205,6 @@ def render_citation(items: list[tuple[str, str]]) -> str:
         "</table>"
         "</section>"
     )
-
-
-def is_source_note(text: str) -> bool:
-    return bool(re.fullmatch(r"\*(来源|Source)：.+\*", text))
 
 
 def is_table_row(text: str) -> bool:
@@ -325,11 +304,8 @@ CITATION_LABEL_STYLE = "width:16%;padding:2px 8px 2px 0;vertical-align:top;font-
 CITATION_VALUE_STYLE = "padding:2px 0;vertical-align:top;"
 FIGURE_STYLE = "margin:18px 0;text-align:center;"
 IMG_STYLE = "max-width:100%;height:auto;border-radius:6px;border:1px solid #e5e7eb;"
-WIDE_IMAGE_SCROLL_STYLE = "margin:0;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;"
-WIDE_TABLE_IMAGE_STYLE = "width:900px;max-width:none;height:auto;border-radius:6px;border:1px solid #e5e7eb;"
 CAPTION_STYLE = "margin-top:6px;color:#667085;font-size:13px;line-height:1.55;text-align:center;"
 SOURCE_STYLE = "color:#667085;font-size:13px;"
-SOURCE_NOTE_STYLE = "margin:-8px 0 18px;color:#667085;font-size:13px;line-height:1.55;text-align:center;"
 TABLE_BLOCK_STYLE = "margin:16px 0 20px;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;"
 TABLE_STYLE = "width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px;line-height:1.5;color:#263238;background:#fff;"
 TABLE_HINT_STYLE = "margin:-12px 0 18px;font-size:12px;color:#667085;"

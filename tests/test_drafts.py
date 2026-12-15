@@ -43,7 +43,6 @@ digest: 一篇测试稿件。
 方法内容。
 
 ![图1：方法概览](../assets/2026-04-26-test-paper/figure-1.png)
-*来源：Test Paper, Figure 1, Example Lab, https://example.com/paper*
 
 ## 四、实验分析
 
@@ -96,7 +95,7 @@ class DraftTests(unittest.TestCase):
             self.assertIn("width:100%", html)
             self.assertIn("overflow-x:auto", html)
             self.assertNotIn("左右滑动查看完整表格", html)
-            self.assertIn("来源：Test Paper, Figure 1", html)
+            self.assertNotIn("来源：", html)
             self.assertIn("局限性", html)
         finally:
             tmp.cleanup()
@@ -141,11 +140,13 @@ class DraftTests(unittest.TestCase):
         self.assertIn("min-width:320px", html)
         self.assertNotIn("左右滑动查看完整表格", html)
 
-    def test_original_table_image_is_horizontally_scrollable(self) -> None:
+    def test_original_table_image_is_plain_image(self) -> None:
         html = render_image("原论文 Table 1：AppWorld 智能体基准结果", "../assets/example/table-1.png")
-        self.assertIn("overflow-x:auto", html)
-        self.assertIn("width:900px", html)
-        self.assertIn("左右滑动查看完整表格", html)
+        self.assertIn("<figure", html)
+        self.assertIn("<img", html)
+        self.assertIn("max-width:100%", html)
+        self.assertNotIn("overflow-x:auto", html)
+        self.assertNotIn("左右滑动查看完整表格", html)
         self.assertIn("原论文 Table 1：AppWorld 智能体基准结果", html)
 
     def test_citation_renders_as_two_column_table(self) -> None:

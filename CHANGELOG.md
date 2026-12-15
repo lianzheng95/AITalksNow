@@ -4,6 +4,14 @@ All notable changes to AITalksNow are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Project versions use semantic versioning with `x.y.z`: `x` for a release, `y` for a new requirement or feature, and `z` for a bug fix.
 
+## [1.2.0] - 2026-12-15
+
+### Changed
+
+- Image captions no longer include a "来源" line. Figure and table captions only state the figure/table number and content. The image source-note feature and its validation requirement were removed.
+- Original paper table screenshots are now displayed as ordinary images that can be tapped to zoom; they are no longer placed in horizontal scroll containers or given slide hints. Horizontal scrolling remains only for the Markdown-table fallback.
+- `paper-sharing` Skill updated to v15; README and daily prompt updated to match.
+
 ## [1.1.0] - 2026-12-15
 
 ### Changed
