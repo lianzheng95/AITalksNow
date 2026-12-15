@@ -1,12 +1,12 @@
 # AITalksNow
 
-![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)
+![Version](https://img.shields.io/badge/version-1.2.1-blue.svg)
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 
 AITalksNow 是一个面向微信公众号的论文分享内容生产工具。它把一篇论文整理成五段式长稿，渲染为适配手机阅读的公众号 HTML，并在人工审核后上传到公众号草稿箱。
 
-当前版本：**1.2.0**（2026-12-15）。项目目前只聚焦微信公众号，不包含小红书或其它渠道的发布流程。
+当前版本：**1.2.1**（2026-12-15）。项目目前只聚焦微信公众号，不包含小红书或其它渠道的发布流程。
 
 ## 目录
 
@@ -228,8 +228,8 @@ digest: 120 字以内摘要
 
 ### 图片与表格
 
-- 图片以原论文图为主，保存到 `assets/YYYY-MM-DD-slug/`；图注只写图号或表号和内容，不写「来源」，也不放链接。
-- 论文表格优先直接截取原表，保留表头、行列、脚注和单位；原表截图按普通图片展示，点击放大，不套横向滑动容器；不要重绘表格。
+- 图片以原论文图为主，保存到 `assets/YYYY-MM-DD-slug/`；所有图像按全文顺序统一编号（图1、图2、…），原论文表格截图也继续使用图号，正文引用图号；图注只写图号和内容，不写「来源」，也不放链接。
+- 论文表格优先直接截取原表，保留表头、行列、脚注和单位；原表截图作为图像按全文顺序编号（如图4、图5、图6），图片本身保留原论文 Table 标签；按普通图片展示，点击放大，不套横向滑动容器；不要重绘表格。
 - 只有无法获取原表时，才使用 Markdown 表格 fallback；渲染器会将 fallback 表格放入横向可滑动容器并显示「左右滑动查看完整表格」。
 - 发布前用 375px 左右移动视口检查图片清晰、表格内容完整；只有 fallback Markdown 表格需要检查横向滑动。
 
@@ -321,7 +321,7 @@ PYTHONPATH=src python3 -m unittest discover -s tests
 - `y`：新增需求或功能（minor）
 - `z`：缺陷修复（patch）
 
-版本变更记录见 [CHANGELOG.md](CHANGELOG.md)。当前版本为 `1.2.0`。
+版本变更记录见 [CHANGELOG.md](CHANGELOG.md)。当前版本为 `1.2.1`。
 
 ## 贡献
 

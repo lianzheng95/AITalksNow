@@ -4,6 +4,14 @@ All notable changes to AITalksNow are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Project versions use semantic versioning with `x.y.z`: `x` for a release, `y` for a new requirement or feature, and `z` for a bug fix.
 
+## [1.2.1] - 2026-12-15
+
+### Changed
+
+- Table screenshots now use the same figure numbering sequence as other images: Fig. 1–3 are paper figures, Fig. 4–6 are the AppWorld/Finance/Cost tables. In-text references were updated from Table 1/2/4 to Fig. 4/5/6.
+- Table image captions now contain only the figure number and content, not "原论文 Table N"; the original paper table captions remain visible inside the screenshots.
+- `paper-sharing` Skill updated to v16; README and daily prompt updated.
+
 ## [1.2.0] - 2026-12-15
 
 ### Changed
