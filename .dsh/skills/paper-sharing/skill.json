@@ -1,7 +1,7 @@
 {
   "id": "paper-sharing",
   "name": "论文分享",
-  "version": 17,
+  "version": 22,
   "channels": ["wechat"],
   "metadata": {
     "required": [

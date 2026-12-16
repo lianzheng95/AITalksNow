@@ -8,27 +8,49 @@ from .drafts import build_new_draft, validate_draft
 from .env import ROOT
 from .images import extract_pdf_images
 from .renderer import render_file
-from .skills import SkillError
+from .skills import SkillError, list_skills
 from .wechat import upload_draft
+
+
+def _parse_meta(items: list[str]) -> dict[str, str]:
+    metadata: dict[str, str] = {}
+    for item in items:
+        key, separator, value = item.partition("=")
+        if not separator or not key.strip():
+            raise ValueError(f"Invalid --meta value {item!r}: expected KEY=VALUE")
+        metadata[key.strip()] = value.strip()
+    return metadata
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="aitalksnow",
-        description="AITalksNow WeChat paper-sharing content tools.",
+        description="AITalksNow WeChat content tools with scene-specific skills.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     new_parser = subparsers.add_parser("new-draft", help="Create a new draft skeleton.")
     new_parser.add_argument("--title", required=True)
-    new_parser.add_argument("--paper-url", required=True)
+    new_parser.add_argument("--skill", default="paper-sharing")
+    new_parser.add_argument("--source-url", default="", help="Official source URL; used as paper_url for paper-sharing.")
+    new_parser.add_argument("--paper-url", default="", help="Paper URL; accepted as an alias for --source-url.")
     new_parser.add_argument("--venue", default="arXiv")
     new_parser.add_argument("--authors", default="Unknown")
+    new_parser.add_argument("--product-name", default="")
+    new_parser.add_argument("--organization", default="")
+    new_parser.add_argument(
+        "--meta",
+        action="append",
+        default=[],
+        metavar="KEY=VALUE",
+        help="Extra front-matter metadata; repeat for multiple keys.",
+    )
     new_parser.add_argument("--slug")
     new_parser.add_argument("--date")
     new_parser.add_argument("--wechat-author", default="AITalksNow")
-    new_parser.add_argument("--skill", default=None)
     new_parser.add_argument("--out-dir", default=str(ROOT / "drafts"))
+
+    subparsers.add_parser("list-skills", help="List available content skills and their required sections.")
 
     validate_parser = subparsers.add_parser("validate", help="Validate a WeChat Markdown draft.")
     validate_parser.add_argument("draft")
@@ -60,7 +82,11 @@ def main(argv: list[str] | None = None) -> int:
                 slug=args.slug,
                 draft_date=args.date,
                 wechat_author=args.wechat_author,
-                skill_id=args.skill or "paper-sharing",
+                skill_id=args.skill,
+                source_url=args.source_url,
+                product_name=args.product_name,
+                organization=args.organization,
+                extra_metadata=_parse_meta(args.meta),
             )
             out_dir = Path(args.out_dir)
             out_dir.mkdir(parents=True, exist_ok=True)
@@ -69,6 +95,12 @@ def main(argv: list[str] | None = None) -> int:
                 parser.error(f"Draft already exists: {out_path}")
             out_path.write_text(content, encoding="utf-8")
             print(out_path)
+            return 0
+
+        if args.command == "list-skills":
+            for skill in list_skills():
+                sections = " / ".join(skill.required_sections)
+                print(f"{skill.id}\t{skill.name}\t{sections}")
             return 0
 
         if args.command == "validate":

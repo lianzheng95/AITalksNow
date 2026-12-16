@@ -1,4 +1,4 @@
-"""AITalksNow: WeChat paper-sharing content production."""
+"""AITalksNow: WeChat content production with scene-specific skills."""
 
 __all__ = ["__version__"]
-__version__ = "1.3.0"
+__version__ = "1.7.2"

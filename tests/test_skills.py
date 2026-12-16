@@ -18,6 +18,18 @@ class SkillTests(unittest.TestCase):
         self.assertEqual(skill.channels, ("wechat",))
         self.assertIn("paper-sharing", [candidate.id for candidate in list_skills()])
 
+    def test_product_sharing_manifest(self) -> None:
+        skill = load_skill("product-sharing")
+        self.assertEqual(
+            skill.required_sections,
+            ("产品背景", "核心机制", "使用方式", "性能与安全", "边界与开放"),
+        )
+        self.assertIn("source_url", skill.required_metadata)
+        self.assertIn("product_name", skill.required_metadata)
+        self.assertEqual(skill.optional_sections, ())
+        self.assertFalse(skill.channel("wechat").get("allow_markdown_tables", True))
+        self.assertIn("product-sharing", [candidate.id for candidate in list_skills()])
+
     def test_style_skill_is_vendored_humanizer(self) -> None:
         project_root = Path(__file__).resolve().parents[1]
         skill = load_skill("paper-sharing")

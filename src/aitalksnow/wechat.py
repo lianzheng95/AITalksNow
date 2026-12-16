@@ -135,12 +135,13 @@ def upload_draft_images(draft: Draft, access_token: str) -> dict[str, str]:
 
 
 def build_article_payload(draft: Draft, config: WeChatConfig, content: str) -> dict[str, Any]:
+    source_url = draft.metadata.get("source_url") or draft.metadata.get("paper_url", "")
     return {
         "title": draft.title[:32],
         "author": (draft.metadata.get("wechat_author") or config.author)[:16],
         "digest": draft.digest[:120],
         "content": content,
-        "content_source_url": draft.metadata.get("paper_url", ""),
+        "content_source_url": source_url,
         "thumb_media_id": config.thumb_media_id,
         "need_open_comment": 0,
         "only_fans_can_comment": 0,

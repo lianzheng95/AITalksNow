@@ -168,7 +168,7 @@ def parse_image_alt(alt: str) -> tuple[str, str]:
 
     caption = match.group(1).strip() or alt
     width = max(1, min(100, int(match.group(2))))
-    style = IMG_STYLE.replace("max-width: 100%;", f"max-width: {width}%;")
+    style = IMG_STYLE.replace("max-width:100%;", f"max-width:{width}%;")
     return caption, style
 
 

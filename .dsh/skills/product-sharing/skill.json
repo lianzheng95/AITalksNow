@@ -1,0 +1,45 @@
+{
+  "id": "product-sharing",
+  "name": "产品解读",
+  "version": 3,
+  "channels": ["wechat"],
+  "metadata": {
+    "required": [
+      "status",
+      "title",
+      "product_name",
+      "source_url",
+      "organization",
+      "date",
+      "slug"
+    ],
+    "recommended": [
+      "skill",
+      "announced_at",
+      "platform",
+      "wechat_author",
+      "digest"
+    ]
+  },
+  "sections": {
+    "required": [
+      "产品背景",
+      "核心机制",
+      "使用方式",
+      "性能与安全",
+      "边界与开放"
+    ],
+    "optional": [],
+    "optional_parents": [],
+    "aliases": {
+      "边界与开放": ["适用边界", "边界与展望"]
+    }
+  },
+  "style_skill": "humanizer-zh",
+  "wechat": {
+    "file_suffix": "",
+    "require_images": true,
+    "require_subsections": true,
+    "allow_markdown_tables": false
+  }
+}

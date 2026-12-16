@@ -4,6 +4,91 @@ All notable changes to AITalksNow are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Project versions use semantic versioning with `x.y.z`: `x` for a release, `y` for a new requirement or feature, and `z` for a bug fix.
 
+## [1.7.2] - 2026-12-16
+
+### Changed
+
+- `product-sharing` Skill 更新到 v3：套餐、额度等普通数值改用列表或完整句子，不单独制作整张信息图；信息图只保留给界面状态、操作关系或机制联系。
+- Skydive 稿件删除图4，把套餐时长改为五条列表，正文恢复为三张官方截图。
+- 产品稿继续禁止 Markdown 表格，校验器保留表格检查。
+
+### Fixed
+
+- 恢复产品稿中普通数值信息的文本表达，避免用图片替代本可直接阅读的列表。
+
+## [1.7.1] - 2026-12-16
+
+### Changed
+
+- `product-sharing` Skill 更新到 v2：套餐、额度等结构化数值优先做成图片，产品稿正文不再使用 Markdown 表格，避免手机端挤压或横向滑动。
+- Skydive 稿件把套餐时长表替换为图4，正文引用、图注和图片素材同步更新。
+- 校验器对声明禁止 Markdown 表格的 Skill 增加检查，产品稿出现表格时会报错。
+
+### Fixed
+
+- 补充产品稿 Markdown 表格校验测试。
+
+## [1.7.0] - 2026-12-16
+
+### Added
+
+- 新增 `product-sharing` 产品解读 Skill，适用于官方产品发布和功能更新。它使用与论文分享不同的五段结构：产品背景、核心机制、使用方式、性能与安全、边界与开放。
+- 新增 `list-skills` 命令，可直接查看可用场景及其必需章节。
+- 项目支持按场景选择 Skill：`new-draft` 根据所选 Skill 生成 front matter 和章节骨架，并通过 `--meta KEY=VALUE` 接收扩展元数据。
+- 新增 Skydive 产品解读稿件的源图、封面、公众号预览和事实核对后的正文。
+
+### Changed
+
+- `new-draft` 不再硬编码论文元数据。`paper-sharing` 继续使用论文字段，`product-sharing` 使用 `product_name`、`source_url`、`organization`、`announced_at` 和 `platform`。
+- 上传草稿箱时，阅读原文优先读取 `source_url`，缺失时回退到 `paper_url`。
+- 图片缺失的校验提示改为通用表述，不再限定为原论文图片。
+- README 补充场景路由、产品稿格式、命令示例和两种 Skill 的规则入口。
+- `paper-sharing` Skill 更新到 v22，明确其只负责论文分享场景。
+
+### Fixed
+
+- 修复新建稿件骨架仍写入论文引用块和“来源”图注的问题；骨架现在按 Skill 输出通用首段和章节。
+- 补充产品 Skill、通用草稿骨架和 `source_url` 阅读原文的单元测试。
+
+## [1.6.0] - 2026-12-16
+
+### Changed
+
+- Figure references must now be embedded in the sentence that analyzes the figure's method, data, or result. Standalone callout paragraphs such as "主结果见图6。" and "自纠正过程中的错误变化见图7。" are no longer allowed. Images may still appear before the analysis paragraph, but the reference itself belongs to the analysis sentence.
+- The PPTAgent article merged all figure references into the surrounding analysis sentences.
+- `paper-sharing` Skill updated to v21; README and daily prompt updated.
+
+## [1.5.0] - 2026-12-16
+
+### Added
+
+- Per-image display width via the existing `{width=NN%}` caption suffix. Single-column figures and tables that look oversized at full body width can now be narrowed while keeping their figure numbers, captions, and in-text references unchanged.
+
+### Fixed
+
+- The renderer now applies `{width=NN%}` correctly. The previous style replacement looked for `max-width: 100%` with a space, while the actual image style was `max-width:100%`, so the suffix was ignored.
+
+### Changed
+
+- The PPTAgent article now displays single-column figures at 90% and single-column tables at 85%, while the full-width workflow figure and main results table remain at 100%.
+- `paper-sharing` Skill updated to v20; README, daily prompt, and tests updated.
+
+## [1.4.1] - 2026-12-16
+
+### Changed
+
+- The paper identity screenshot now sits after the first paragraph and before the research background. It is an exception to the image-reference rule: it is not numbered, needs no body reference, and has no explanatory sentence. The screenshot remains the paper identity block, with the caption only describing the paper title, authors, and institutions.
+- `paper-sharing` Skill updated to v19; README and daily prompt updated to match. The PPTAgent article was re-edited to move its identity screenshot and remove the explanatory sentence.
+
+## [1.4.0] - 2026-12-16
+
+### Changed
+
+- Covers now require both an illustration related to the paper's mechanism and one sentence summarizing the paper's central idea in a rigorous, scientific style.
+- Every numbered in-text image must be referenced in the body with its figure number; captions cannot replace body references. The title-page identity screenshot also needs a clear reference in the body.
+- Post-draft self-check now requires inspecting all four edges of every paper figure or table screenshot, including titles, table headers, captions, units, footnotes, and body text, so nothing is clipped. All image and table crops for the current PPTAgent article were recropped with wider margins.
+- `paper-sharing` Skill updated to v18; README and daily prompt updated. The PPTAgent cover was rebuilt with the workflow illustration and a one-sentence summary.
+
 ## [1.3.0] - 2026-12-15
 
 ### Changed

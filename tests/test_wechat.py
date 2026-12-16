@@ -47,6 +47,19 @@ class WeChatUploadTests(unittest.TestCase):
         self.assertEqual(payload["content"], "<p>content</p>")
         self.assertEqual(payload["content_source_url"], "https://example.com/paper")
 
+    def test_article_payload_prefers_source_url(self) -> None:
+        draft = Draft(
+            metadata={
+                "title": "Skydive 产品解读",
+                "source_url": "https://example.com/skydive",
+                "paper_url": "https://example.com/paper",
+            },
+            body="正文",
+        )
+        config = WeChatConfig(appid="x", appsecret="y", thumb_media_id="thumb")
+        payload = build_article_payload(draft, config, "<p>content</p>")
+        self.assertEqual(payload["content_source_url"], "https://example.com/skydive")
+
     def test_default_thumb_path(self) -> None:
         draft = Draft(metadata={"date": "2026-12-14", "slug": "ace"}, body="")
         path = default_thumb_path_for_draft(draft)
